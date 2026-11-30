@@ -1,6 +1,6 @@
-# 25 · 卡片型占用者（草案）
+# 25 · 卡片型占用者
 
-> 状态：**v1.2 · 方案 A 已实践 + 纵向栈分支（25.6）**（2026-11-24 起）。方案 A 已有第一个落地实现（`dsh-cost-meter` 1.9.86，见 [§90](90-reference-implementations.md)）；其余问题（高度上限、默认展开、排序归属、换行归属）仍待定。
+> 状态：**v1.3 · 正式规范（形态 A）**（2026-11-30 转正）。形态 A（有邻居、或纵向窄竖条时，卡片降级为 36×36 图标按钮、点击访问完整内容）已由草案转为正式规范；参考实现见 [§90](90-reference-implementations.md)（`dsh-cost-meter` 1.9.86、`dsh-ui-usage-billing` 1.8.11）。高度上限、默认展开、排序归属、换行归属仍为待定讨论项（§5）。
 
 ## 1. 两种占用者的区别
 
@@ -58,9 +58,12 @@
 | 环境 | 判定 | 卡片形态 |
 |---|---|---|
 | **横向行** | `row` / `row-reverse` | 按 §3 的方案 A 判定，不因侧栏窄就额外触发本节降级 |
-| **纵向栈** | `column` / `column-reverse` | 36×36 按钮，点击访问卡片内容 |
+| **纵向窄竖条** | `column` / `column-reverse`，且 `align-items` 非 `stretch`（排的是 36px 图标钮） | 36×36 按钮，点击访问卡片内容 |
+| **纵向整行宽座** | `column` / `column-reverse` + `align-items: stretch`（把客人拉满整行，如 `dsh-islands-ui` 工作区底部） | **保留宽卡**（`width: 100%`），不降级 |
 
 从自己的占位元素向上找到**实际承载 footer 入口的 flex 布局盒**，跳过 `display: contents` 槽包装；可参考 [`measureFooterSeat`](../skills/dsh-ui-conventions/references/footer-lane.ts)。未找到布局盒不能当作纵向。这里判断的是排列方向，不是设备类型或视口宽度：桌面窄栏的独占横行仍可能放下整张卡片，而整屏宽的手机侧栏也可能是纵向栈。
+
+**纵向内部再按「座位形态」分判，而非座位宽度**：纵向栈的降级**只针对放不下宽卡的窄竖条**；整行宽座（`align-items: stretch`，把客人拉满整行）应**保留宽卡**，否则用户在宽座里就看不到金额。刻意不按座位宽度判定——手机抽屉宽 `min(88vw, 340px)` 比皮肤宽座（≈264px）还宽，宽度分不开两者；「把客人拉满整行」才是宽座的签名（窄竖条排的是 36px 图标钮，拉伸反而破相）。
 
 ### 6.2 降级形态（硬规则）
 
@@ -71,6 +74,7 @@
 2. **点击访问完整内容**：卡片明细默认用非模态锚定面板；如果展开的只是命令或选项，则用菜单。按钮是锚点，底部入口优先向上展开；组件选型、边界、关闭和焦点按 [§30](30-panels.md)，本节不另定浮层材质、圆角或固定宽高。§20.11 的窄屏内联明细、§20.12 的纵向列整行布局属于宿主自适应形态，命中时按 §20 执行，不改造成锚定浮层。
 3. **自动恢复**：容器回到横向时关闭旧浮层，按 §3 重新判定卡片形态；不需重载，也不丢失卡片的数据状态。
 4. **不改变 footer 或邻居**：展开内容不进入纵向栈的文档流，也不注入 `flex-direction` / `order` / `gap` 改宿主。这里只处理卡片降级；§20.11 自有横向图标条的内联明细规则不变。
+5. **宽座保留宽卡**：纵向 `align-items: stretch` 的整行宽座**不降级**，只有窄竖条降级成 36×36 图标钮；判据见 6.1，理由同上（宽度分不开、拉满整行才是宽座签名）。
 
 ### 6.3 参考实现
 
@@ -81,6 +85,6 @@
 | 插件 | 形态 | 状态 |
 |---|---|---|
 | [`dsh-cost-meter`](https://github.com/Han-1413141/dsh-cost-meter) | 纵向多行卡片，`width:100%`，最多注册 4 个节点 | **已按方案 A 落地**：v1.9.86（[PR #577](https://github.com/Han-1413141/dsh-cost-meter/pull/577)，issue [#576](https://github.com/Han-1413141/dsh-cost-meter/issues/576)） |
-| [`dsh-ui-usage-billing`](https://github.com/kenz1117/dsh-ui-usage-billing) | 宽卡（`@container` 三级降级），`order:-10` | 讨论中（[#130](https://github.com/kenz1117/dsh-ui-usage-billing/issues/130)） |
+| [`dsh-ui-usage-billing`](https://github.com/kenz1117/dsh-ui-usage-billing) | 宽卡（`@container` 三级降级），`order: 25` | **已按方案 A 落地**：1.8.11（共享态 `triggerWrapShared` / `triggerShared`，测量模块 `src/client/footer-lane.ts`；[#130](https://github.com/kenz1117/dsh-ui-usage-billing/issues/130)） |
 
-方案 A 已落地（v1.1），纵向栈/窄栏分支见 §6（v1.2）；其余三个待定问题（高度上限、默认展开、排序归属）收敛后再小幅升版，并把最终形态补进 §20 的适配指南。
+方案 A 已在 §25（v1.3）转正为正式规范，含形态 A 与 §6 的纵向栈分支；其余待定问题（高度上限、默认展开、排序归属、换行归属）收敛后再小幅升版，并把最终形态补进 §20 的适配指南。
