@@ -16,7 +16,7 @@ node skills/dsh-ui-conventions/scripts/audit.mjs <插件仓库根目录>
 ```
 
 - 输出 `NO_FOOTER_SLOT` → 这个插件没有注册 `sidebar.footer.action`，**不要套用本约定**（其它槽位只适用 §00 原则）。
-- 输出里有 `FLEX_WRAP` / `HOST_MUTATION` / `ORDER_OVERRIDE` / `RADIUS_50` / `WIDTH_100` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` → 属于本约定的适用范围，继续。
+- 输出里有 `FLEX_WRAP` / `HOST_MUTATION` / `ORDER_OVERRIDE` / `RADIUS_50` / `WIDTH_100` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` / `FOCUS_TOKEN_ORDER` / `FOCUS_OUTLINE_OFFSET` → 属于本约定的适用范围，继续。
 
 ## 1. 分类：按钮型还是卡片型
 
@@ -120,7 +120,7 @@ footer 入口点击后展开的浮层（popover / panel / dialog）不属于 §2
 - [ ] 品牌 logo 走 §15 例外（18px 渲染、墨迹仍 13.5–17px、单色 `currentColor`，并在源码注释里声明）
 - [ ] 焦点环 `outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -2px`
 - [ ] 点击后的浮层按 §30 选形（菜单卡 / 锚定卡 / 居中面板），没有自造宽度、圆角、阴影与层级
-- [ ] 审计脚本无 `FLEX_WRAP` / `HOST_MUTATION` / `RADIUS_50` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` 告警
+- [ ] 审计脚本无 `FLEX_WRAP` / `HOST_MUTATION` / `RADIUS_50` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` / `FOCUS_TOKEN_ORDER` / `FOCUS_OUTLINE_OFFSET` 告警
 
 ## 7. 引用
 
