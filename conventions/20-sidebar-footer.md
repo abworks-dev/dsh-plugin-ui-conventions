@@ -45,9 +45,10 @@
 | `border-radius` | `var(--dsw-radius-md,12px)` | `var(--dsw-radius-md,12px)` | **图标态也是 12px，不是 50%** |
 | `gap` | `var(--dsh-sidebar-label-gap,6px)` | `0` | |
 | `margin` | `4px 2px` | `4px 2px` | 两态一致，保证垂直位置不跳 |
-| 图标 | `16 × 16` | `18 × 18` | |
+| 图标 | `16 × 16` | `18 × 18` | 墨迹盒与画风见 §15 |
 | 字号 | `14px / 22px` | — | |
 | `justify-content` | `flex-start` | `center` | |
+| 颜色 | `var(--dsw-alias-label-primary)` | `var(--dsw-alias-label-primary)` | 图标与文字同一 token；**不要用 `--dsw-alias-label-secondary`** |
 
 ### 状态
 
@@ -58,6 +59,18 @@ background-color: var(--dsw-alias-interactive-bg-hover);
 outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
 outline-offset: -2px;   /* 向内，避免被相邻入口裁掉 */
 ```
+
+### 键盘焦点令牌优先级（MUST）
+
+文字态和图标态共用上面的 `:focus-visible` 轮廓。优先取 `--dsw-focus-ring-color`，以响应宿主的焦点色设置。宿主缺省该令牌时，回退到 `--dsw-alias-state-business-primary`。需要兼容仅提供旧品牌色的宿主时，可将 `var(--dsw-alias-brand-primary)` 放在业务主色的最后一级回退。直接取品牌主色会跳过宿主的焦点色设置。
+
+轮廓宽 `2px`、样式 `solid`、`outline-offset: -2px`，向按钮内部绘制。使用内联焦点处理时也遵循同一顺序。浅暗主题均应实际按 Tab，检查命中的 `:focus-visible` 及计算轮廓。若入口沿用宿主样式，先在运行时核对颜色、线型和偏移。
+
+### 关于前景色（MUST）
+
+入口的图标与文字统一用 `var(--dsw-alias-label-primary)`。官方 `ui-cordis` 的 footer 按钮（`.badge`）在文字态与 rail 图标态都用 `--dsw-alias-label-primary`；`dsh-mobile`、`dsh-chat-import`、`dsh-cost-meter` 三个已实践插件同样使用主标签色。
+
+`--dsw-alias-label-secondary` 是给次要信息/禁用态用的；同排入口若用它，会在深色主题下比其它入口明显发灰（官方值：`label-primary` = `#f9fafb`，`label-secondary` = `#cfd3d6`），看起来像被禁用。激活/当前选中态可以切 `--dsw-alias-brand-primary`，但默认态不要降级。
 
 ### 关于 `margin: 4px 2px`
 

@@ -1,10 +1,14 @@
 # 变更记录
 
-## v1.1.4 — 2026-11-26
+## v1.1.4 — 2026-11-27
 
+**§20.2 焦点令牌优先级（MUST）**
+- 新增「键盘焦点令牌优先级」：`outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary))`、`outline-offset: -2px`。明确「先取 focus-ring，再回退业务主色」，直接写 `--dsw-alias-brand-primary` 会跳过宿主的焦点色设置，仅作最后一级兼容回退；内联焦点处理同样适用。
+- 审计脚本 `audit.mjs` 补两条整文件规则：`FOCUS_TOKEN_ORDER`（焦点轮廓直接用品牌主色）、`FOCUS_OUTLINE_OFFSET`（`outline-offset` 向外为正）。仍仅对注册 `sidebar.footer.action` 的仓库生效。
+- §40 同步指向这条优先级与两个审计规则。
+- 触发来源：Windows 桌面 DSH 0.2.3-alpha.2 侧栏底部五项实测，见 `docs/pilot-chat-import-footer.md`。
 - 新增**外联提案**能力（传播社区约定）：`skills/dsh-ui-conventions/scripts/propose.mjs` 只读地检查第三方插件仓库 → 确认注册了 `sidebar.footer.action`、判定按钮/卡片型、查重，再产出提案包（`issue.md` 草稿 + `preview.html`/`preview.png` before/after 预览图）；**绝不自动开 issue**，发出永远是人最后一步（`gh issue create`）。配套 `scripts/shot.mjs` 探测本机 Chrome/Edge 无头截图，找不到浏览器时静默跳过。
 - `SKILL.md` 新增 §0.5「外联：插件不是自己维护的怎么办」：只对自己维护的仓库改代码，第三方插件一律走提案包 + 人工发出；护栏=只对注册了槽位且未采纳的插件提、单仓库只提一次、正文注明社区约定非官方并附已采纳落地提交作证据。
-
 ## v1.1.3 — 2026-11-24
 
 - §20.12 新增「纵向列容器」：`flex-direction: column` 时每个占位者独占整行（`width:100%`），`count` 不参与判定，图标态不用于纵向列；附手机实机三种宽度不齐的对照图 `09-column-normalize.png`。
