@@ -381,14 +381,15 @@ dsh-better-sidebar/dsh-better-sidebar#files
 
 ---
 
-## 50.12 扩展候选区域（非 v1 范围）
+## 50.12 扩展管理区域（v0.2 范围）
 
-以下区域适合纳入管理，但不在 v1 的五个核心区域内；实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。候选排序与设计细节见 [`dsh-omni-layout` 设计稿 §5A](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a-设计渲染与扩展候选v02)。
+以下区域适合纳入管理，但不在 v1 的五个核心区域内；实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。区域清单与设计细节见 [`dsh-omni-layout` 设计稿 §5A](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a-设计渲染与-v02-管理范围)。
 
-| 候选区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
+| 管理区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
 | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | P1 | 输入工具行控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制/重试等宿主基础动作 |
+| `conversation.session-panel`（「环境」卡片） | 无公开 slot；`conversation.session.header.utilities` 的 `session-panel` occupant 内部的「环境」分栏 | P1/P2 | 整卡显隐与在 utilities 内的相对位置；卡内事实行只读 | 当前分支、本地变更、连接状态等事实行；卡内字段不拆开 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮/行尾图标的排序/显隐；工作区列表本身固定在 `sidebar.top` | 会话标题、当前会话、工作区列表 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏显示/隐藏 | 只有一个占位，多个插件需先有聚合者 |
