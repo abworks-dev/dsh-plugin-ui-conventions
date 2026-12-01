@@ -1,21 +1,25 @@
 ---
 name: dsh-ui-conventions
-description: Migrate a DeepSeek Harness (DSH) plugin's sidebar/footer UI to the community UI conventions —— audit the slot code, classify button vs card occupants, apply §20 two-state geometry or §25 card forms, remove host-container hacks, and verify with the bundled audit script. Use when a plugin registers `sidebar.footer.action` (or another shared slot) and looks misaligned next to other plugins, or when the user asks to adopt "DSH 插件 UI 约定" / "sidebar footer 规范".
+description: Migrate a DeepSeek Harness (DSH) plugin's sidebar/footer UI to the community UI conventions —— check the target DSH version's official UI rules, audit the slot code, classify button vs card occupants, apply §20 two-state geometry or §25 card forms, remove host-container hacks, and verify with the bundled audit script. Use when a plugin registers `sidebar.footer.action` (or another shared slot) and looks misaligned next to other plugins, or when the user asks to adopt "DSH 插件 UI 约定" / "sidebar footer 规范".
 ---
 
 # DSH 插件 UI 约定 · 迁移助手
 
 把第三方 DSH 插件改到 [社区 UI 约定](https://github.com/abworks-dev/dsh-plugin-ui-conventions) 上。**非官方**，不代表 DeepSeek 官方规范。
 
-## 0. 先判断值不值得改
+## 0. 先核对目标宿主，再判断社区约定是否适用
 
-跑一下仓库里的审计脚本（只读，不改任何文件）：
+1. **确认目标 DSH 版本**：优先使用用户明确指定的版本；如果目标是当前实例，读取运行版本；否则查项目发布或部署记录。`engines.dsh` 的范围不等于实际版本。支持多个版本时，核对涉及的兼容分支；无法确认就标记「目标版本未确认」。
+2. **查目标版本的官方规则**：优先用该版本的随附文档或对应 tag/commit 的源码。运行态可佐证当前实例的槽位与令牌，不能替另一版本作证。从 [§10 宿主 token](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/10-host-tokens.md) 找官方样式入口；涉及菜单、面板或浮层，再从 [§30 面板与浮层](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/30-panels.md) 找共享组件、圆角及侧栏锚定约定。如果只有官方 `master` 文档或无法取得版本证据，标记「未核验」，不要把最新版 API 当作旧版可用，也不要为此照抄私有样式。
+3. **应用社区规则**：官方契约决定组件、主题与通用行为；社区章节只补共享槽内的几何、共存和锚定。有冲突时遵循目标版本的官方契约，并注明哪项社区规则未采用及原因。缺少证据仍可做只读社区检查，但不要给出已验证兼容的结论。
+
+然后跑仓库里的审计脚本（只读，只扫描部分社区规则，不验证官方契约）。以下命令从本仓库根目录运行；若只安装了 Skill，改用 Skill 目录下的 `scripts/audit.mjs` 实际路径：
 
 ```bash
 node skills/dsh-ui-conventions/scripts/audit.mjs <插件仓库根目录>
 ```
 
-- 输出 `NO_FOOTER_SLOT` → 这个插件没有注册 `sidebar.footer.action`，**不要套用本约定**（其它槽位只适用 §00 原则）。
+- 输出 `NO_FOOTER_SLOT` → 脚本未找到 `sidebar.footer.action`。若确认没有使用此槽，跳过 §20／§25 的迁移步骤；其它共享槽只参考 §00 原则，仍按第 7 步分别报告。
 - 输出里有 `FLEX_WRAP` / `HOST_MUTATION` / `ORDER_OVERRIDE` / `RADIUS_50` / `WIDTH_100` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` / `FOCUS_TOKEN_ORDER` / `FOCUS_OUTLINE_OFFSET` → 属于本约定的适用范围，继续。
 
 ## 0.5 外联：插件不是自己维护的怎么办
@@ -93,6 +97,8 @@ required(count) = count * 112 + (count - 1) * 4 + 16
 | **B** | 卡片 `flex-wrap` 到独占一行 | footer 高度 +约 52px，行数随插件数变化 |
 | **C** | 卡片移出 footer，进侧栏面板 / 设置页 | 同上 |
 
+展开内容按第 0 步引用的 §30 选组件并处理锚定与焦点；不要把所有明细都做成菜单。区分 §20.11 的内联明细与真正的浮层。
+
 硬规则（违反任何一条都算没落地）：
 
 1. `count > 1` 时**禁止** `width:100%`
@@ -149,7 +155,10 @@ footer 入口点击后展开的浮层（popover / panel / dialog）不属于 §2
 - [ ] 点击后的浮层按 §30 选形（菜单卡 / 锚定卡 / 居中面板），没有自造宽度、圆角、阴影与层级
 - [ ] 审计脚本无 `FLEX_WRAP` / `HOST_MUTATION` / `RADIUS_50` / `ICON_OVERSIZE` / `ICON_FILL_HEX` / `ICON_VIEWBOX_DRIFT` / `FOCUS_TOKEN_ORDER` / `FOCUS_OUTLINE_OFFSET` 告警
 
-## 7. 引用
+## 7. 分开报告，再引用
+
+- **官方兼容性**：记录目标版本、查到的官方文档或源码（附链接或版本）、已核验的组件／令牌／行为，以及未核验项或版本差异。只说明实际查证的范围。
+- **社区约定检查**：列出适用的章节（§20／§25／§30 等）、静态审计结果、已做的宿主实测和未测范围；未运行就注明。`NO_FOOTER_SLOT` 表示本脚本没有该槽的覆盖，不代表通过，也不免除相关官方检查。零告警不等于符合官方规范。
 
 在 PR / issue 里写：
 
