@@ -34,7 +34,7 @@
 | **布局文档（layout document）** | 描述某区域顺序、隐藏、分组和选项的版本化 JSON。见 50.8。 |
 | **固定锚点（anchor）** | 不能被隐藏或移出原位的宿主条目，例如设置、账号、当前视图。 |
 
-**区域不是槽位。** `sidebar.top` 不是某个 `sidebar.header` 槽位，它由品牌、新会话、工作区列表、面板列表等多个槽位共同组成；`conversation.viewtabs` 也不是一个独立的 tabbar 槽位，而是 `conversation.view` 注册表在界面上的投影。详见 [`dsh-omni-layout` 的区域地图](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/region-map.md)。
+**区域不是槽位。** `sidebar.top` 不是某个 `sidebar.header` 槽位，它由品牌、新会话、工作区列表、面板列表等多个槽位共同组成；`conversation.viewtabs` 也不是一个独立的 tabbar 槽位，而是 `conversation.view` 注册表在界面上的投影。**插件入口图标属于 `sidebar.footer` 的 `sidebar.footer.action`（头像/设置上方），不属于 `sidebar.top`。** 详见 [`dsh-omni-layout` 的区域地图](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/region-map.md)。
 
 ---
 
@@ -44,8 +44,8 @@
 
 | 区域 ID | 用户称呼 | 组成的宿主槽位 | 可编排的条目 | 固定锚点 |
 |---|---|---|---|---|
-| `sidebar.top` | 侧栏顶部（口语可叫 sidebar header） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`、`sidebar.panellist.actions` | `sidebar.panellist` 里的面板入口 | 品牌标记、品牌名、新会话行、工作区列表、面板列表的「更多」触发器 |
-| `sidebar.footer` | 侧栏底部（sidebar footer） | `sidebar.footer.action`、`sidebar.settings` | `sidebar.footer.action` 里的动作入口 | 设置/账号/头像座位 `sidebar.settings` |
+| `sidebar.top` | 侧栏顶部（口语可叫 sidebar header） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`、`sidebar.panellist.actions` | 面板列表条目（如「免费搜索」「更多」） | 品牌标记、品牌名、新会话行、工作区列表、面板列表的「更多」触发器 |
+| `sidebar.footer` | 侧栏底部（sidebar footer） | `sidebar.footer.action`、`sidebar.settings` | 插件入口图标（`sidebar.footer.action`） | 设置/账号/头像座位 `sidebar.settings` |
 | `rightbar` | 右侧栏（right sidebar） | `rightbar`、`rightbar.session`、`sidebar.right.pane.tab`、`sidebar.right.pane.tab.title` | 右侧栏已注册的 pane tab 及其标题动作 | 关闭/引导、当前 tab、右栏开关 |
 | `conversation.header` | 会话头部（标题行与右上角） | `conversation.session.header.actions`、`.utilities`、`.corner` | 标题旁动作、右对齐工具 | `.corner` 只能有一个控件；右栏开关；当前会话身份 |
 | `conversation.viewtabs` | 会话视图标签（tabbar） | `conversation.view`（注册表投影）、`conversation.session.header.views.actions` | 已注册的 View tab | `chat` 固定第一；当前激活的 View 不可隐藏 |
