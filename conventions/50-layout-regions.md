@@ -34,7 +34,7 @@
 | **布局文档（layout document）** | 描述某区域顺序、隐藏、分组和选项的版本化 JSON。见 50.8。 |
 | **固定锚点（anchor）** | 不能被隐藏或移出原位的宿主条目，例如设置、账号、当前视图。 |
 
-**区域不是槽位。** `sidebar.top` 不是某个 `sidebar.header` 槽位，它由品牌、新会话、面板列表等多个槽位共同组成；`conversation.viewtabs` 也不是一个独立的 tabbar 槽位，而是 `conversation.view` 注册表在界面上的投影。详见 [`dsh-omni-layout` 的区域地图](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/region-map.md)。
+**区域不是槽位。** `sidebar.top` 不是某个 `sidebar.header` 槽位，它由品牌、新会话、工作区列表、面板列表等多个槽位共同组成；`conversation.viewtabs` 也不是一个独立的 tabbar 槽位，而是 `conversation.view` 注册表在界面上的投影。详见 [`dsh-omni-layout` 的区域地图](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/region-map.md)。
 
 ---
 
@@ -44,7 +44,7 @@
 
 | 区域 ID | 用户称呼 | 组成的宿主槽位 | 可编排的条目 | 固定锚点 |
 |---|---|---|---|---|
-| `sidebar.top` | 侧栏顶部（口语可叫 sidebar header） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.panellist`、`sidebar.panellist.actions` | `sidebar.panellist` 里的面板入口 | 品牌标记、品牌名、新会话行、面板列表的「更多」触发器 |
+| `sidebar.top` | 侧栏顶部（口语可叫 sidebar header） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`、`sidebar.panellist.actions` | `sidebar.panellist` 里的面板入口 | 品牌标记、品牌名、新会话行、工作区列表、面板列表的「更多」触发器 |
 | `sidebar.footer` | 侧栏底部（sidebar footer） | `sidebar.footer.action`、`sidebar.settings` | `sidebar.footer.action` 里的动作入口 | 设置/账号/头像座位 `sidebar.settings` |
 | `rightbar` | 右侧栏（right sidebar） | `rightbar`、`rightbar.session`、`sidebar.right.pane.tab`、`sidebar.right.pane.tab.title` | 右侧栏已注册的 pane tab 及其标题动作 | 关闭/引导、当前 tab、右栏开关 |
 | `conversation.header` | 会话头部（标题行与右上角） | `conversation.session.header.actions`、`.utilities`、`.corner` | 标题旁动作、右对齐工具 | `.corner` 只能有一个控件；右栏开关；当前会话身份 |
@@ -82,7 +82,7 @@
 
 | 区域 | 固定锚点 | 原因 |
 |---|---|---|
-| `sidebar.top` | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action` | 身份与「新会话」是侧栏的入口语义 |
+| `sidebar.top` | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces` | 身份、「新会话」与工作区列表是侧栏的入口语义 |
 | `sidebar.footer` | `sidebar.settings` 及其中的设置/账号/头像 | 用户找不到设置会直接认为插件坏了 |
 | `rightbar` | 关闭/引导、当前 tab、右栏开关 | 关不掉或不知道自己在哪，比不能排序更糟 |
 | `conversation.header` | `.corner` 的唯一控件、右栏开关 | 宿主只给一个 corner 座位，替换会打架 |
@@ -390,7 +390,7 @@ dsh-better-sidebar/dsh-better-sidebar#files
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | P1 | 输入工具行控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制/重试等宿主基础动作 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 |
-| `sidebar.workspaces` | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 会话行 hover 按钮、行尾非交互图标的排序/显隐 | 会话标题、当前会话 |
+| `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮/行尾图标的排序/显隐；工作区列表本身固定在 `sidebar.top` | 会话标题、当前会话、工作区列表 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏显示/隐藏 | 只有一个占位，多个插件需先有聚合者 |
 | `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 宿主主选项 |
 
