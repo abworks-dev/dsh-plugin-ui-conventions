@@ -4,7 +4,7 @@
 
 > ⚠️ **非官方**：本仓库由社区成员维护，不是 DeepSeek 官方规范，未经官方审核或推荐。引用时请保留这一说明。
 >
-> 状态：`sidebar.footer.action`（侧栏底部入口）与 §25 卡片型占用者已按形态 A 转正为正式规范；其余章节为 **草案（draft）**，可以讨论，但不要当成承诺。
+> 状态：`sidebar.footer.action`（侧栏底部入口）与 §25 卡片型占用者已按形态 A 转正为正式规范；§50（共享入口区的布局与编排）为 2026-11-30 新增草案 v0.1；其余章节为 **草案（draft）**，可以讨论，但不要当成承诺。
 
 ## 为什么需要它
 
@@ -12,7 +12,7 @@ DSH 的侧栏、面板等区域由宿主提供容器，插件往同一个容器�
 
 这些问题的根因是同一个：**宿主容器只提供位置，不提供尺度**。于是每个插件都自己解一次，解法还互相冲突——有人给宿主行注入 `flex-wrap`，有人用 `:has()` 改宿主，有人把入口做成 49px 高。
 
-本约定把这些共享容器里的**尺寸、间距、圆角、容量判定、排列顺序**写死成一张可被引用的表。插件只需要照表实现，不需要知道邻居是谁。
+本约定补充共享容器里的**入口尺寸、间距、容量判定和排列顺序**，让插件不必知道邻居是谁也能对齐；通用样式和组件行为沿用 DSH 官方规范。
 
 ## 适用边界
 
@@ -26,6 +26,13 @@ DSH 的侧栏、面板等区域由宿主提供容器，插件往同一个容器�
 
 本仓库文档以宿主组件（DSH 自带）的实际样式为依据，只客观陈述数值来源（文件、行号、token）；不使用「官方反推」「权威」「最准确」这类自我背书措辞。引用时请保留文首的「社区约定，非官方」说明。
 
+## 使用顺序：官方规范为底，社区约定补充
+
+1. **确认目标 DSH 版本**：以用户指定的版本或实际部署版本为准；支持多个版本时，核对受影响的版本。版本未知就标明，不默认用最新版代替。
+2. **先查与改动相关的官方规则**：从 [§10](conventions/10-host-tokens.md) 查宿主样式和令牌，涉及菜单、面板或浮层再从 [§30](conventions/30-panels.md) 查共享组件与圆角。优先读目标版本的随附文档或对应版本的源码；链接指向的最新版只用于导航，不能证明旧版支持同一 API。
+3. **再用社区约定**：按钮入口看 [§20](conventions/20-sidebar-footer.md)，卡片看 [§25](conventions/25-card-occupants.md)，展开内容再看 [§30](conventions/30-panels.md)。官方定组件、主题和通用交互，本仓补入口对齐、同槽共存和侧栏锚定；如有冲突，以目标宿主的官方契约为准。
+4. **分开报告**：分别说明官方兼容性（版本、已核验的规则、未核验项）与社区检查（适用章节、审计结果、实测范围）。只跑本仓审计不能证明符合官方规范。
+
 ## 章节
 
 | 章节 | 内容 | 状态 |
@@ -37,7 +44,16 @@ DSH 的侧栏、面板等区域由宿主提供容器，插件往同一个容器�
 | [25 · 卡片型占用者](conventions/25-card-occupants.md) | 卡片型（信息卡/数据卡）与按钮型共存的三种形态与硬规则；25.6 纵向栈/窄栏降级 | **v1.3 · 形态 A 正式规范** |
 | [30 · 入口卡片与浮层](conventions/30-panels.md) | 菜单卡 / 锚定卡 / 居中面板三形态、卡片皮肤与几何、反模式与组件来源 | 草案 v0.9 |
 | [40 · 状态、焦点与可访问性](conventions/40-states-and-a11y.md) | 焦点环、hover/active、图标态的命名 | v1.0（部分） |
+| [50 · 共享入口区的布局与编排](conventions/50-layout-regions.md) | 五个区域、稳定键、`dsh.layout/v1` 布局文档、共存与单写者、上游提案礼仪 | 草案 v0.1 |
 | [90 · 参考实现](conventions/90-reference-implementations.md) | 已采纳插件的版本、代码位置、实测数字 | v1.0 |
+
+### 设计文档：dsh-omni-layout
+
+基于 §50 的参考实现已独立建仓：[dsh-omni-layout](https://github.com/abworks-dev/dsh-omni-layout)。设计稿说明「为什么做区域受限的布局引擎、五个区域怎么映射、运行时怎么和 React 共存、怎么给上游提 issue/PR」：
+
+- [设计稿：多区域布局管理器](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md)
+- [区域地图：截图 → 槽位](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/region-map.md)
+- [附录 A：调研与源码事实](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout-appendix.md)
 
 ## 已验证的采纳情况
 
@@ -62,8 +78,8 @@ DSH 的侧栏、面板等区域由宿主提供容器，插件往同一个容器�
 
 `skills/dsh-ui-conventions/` 是一个给 agent 用的迁移助手，装上后可以让 AI 直接读着你插件的代码改：
 
-- `SKILL.md` —— 判定按钮型 / 卡片型 / 入口卡片形态，套 §20 / §25 / §30，删宿主改造、自检清单，以及 §0.5「外联提案」（插件不是自己维护时怎么把约定传播出去）
-- `scripts/audit.mjs` —— 只读审计（含 §15 图标三条规则）：`node skills/dsh-ui-conventions/scripts/audit.mjs <插件仓库>`
+- [迁移 Skill](skills/dsh-ui-conventions/SKILL.md) —— 先核对目标版本的官方规则，再按社区约定分类、迁移和验收。
+- `scripts/audit.mjs` —— 只读的社区规则扫描，只能发现部分源码问题：`node skills/dsh-ui-conventions/scripts/audit.mjs <插件仓库>`。
 - `scripts/propose.mjs` —— 只读外联提案生成器：`node skills/dsh-ui-conventions/scripts/propose.mjs <插件仓库> --out out/<repo>`（产出 issue 草稿 + before/after 预览图，绝不自动开 issue）
 - `references/footer-lane.ts` —— 可直接拷走的容量契约实现（MIT）
 
