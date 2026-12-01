@@ -381,11 +381,11 @@ dsh-better-sidebar/dsh-better-sidebar#files
 
 ---
 
-## 50.12 扩展管理区域（v0.2 范围）
+## 50.12 扩展布局区域（v0.2 范围）
 
-以下七个区域与 v1 的五个核心区同属**管理范围**：使用同一套编辑器、布局文档、撤销与导入导出；但兼容等级为 **Tier B（适配器区）**，不默认获得 Tier A 的跨版本稳定承诺。晋升为 Tier A 的条件见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)。实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。
+以下七个**扩展布局区域（Extension Regions）**与 v1 的五个**基础布局区域（Base Regions）**同属**管理范围**：使用同一套编辑器、布局文档、撤销与导入导出；但兼容等级为 **Extension（适配器级）**，不默认获得 Base 的跨版本稳定承诺。晋升为 Base 的条件见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-基础布局区域与扩展布局区域不是永久等级)。实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。
 
-| 管理区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
+| 扩展布局区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
 | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | P1 | 输入工具行控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制/重试等宿主基础动作 |
@@ -411,9 +411,9 @@ dsh-better-sidebar/dsh-better-sidebar#files
 
 卡内顺序固定为 **项目 → 检出 → 本地变更 → 连接**；不得重排、改名、起别名、拆分、跨区搬运，也不得对单个字段使用 `display:none` / `inert`。受保护字段不是插件条目：不生成 stable key、不参与 order 档、不计入可编排条目数。整卡隐藏是唯一允许的批量操作，必须二次确认，并在 `session-panel` 恢复气泡或布局面板保留「恢复环境卡片」入口；重新显示时按固定顺序恢复。
 
-### 50.12.2 核心区与扩展区的分级
+### 50.12.2 基础布局区域与扩展布局区域的分级
 
-- **Tier A 核心区**：有公开 list/keyed 槽位或稳定注册 API、同父可逆重排、稳定键、固定锚点齐全；承诺跨 DSH 小版本不降级。
-- **Tier B 扩展区**：通过适配器接入，管理能力与 Tier A 同级，但宿主升级时允许先降级为只读或整区显隐；满足 50.12 准入条件并连续两个 DSH 版本（桌面端 + Web）通过回归、至少两个真实第三方插件共存后，可晋升 Tier A。
+- **基础布局区域（`tier: "base"`）**：有公开 list/keyed 槽位或稳定注册 API、同父可逆重排、稳定键、固定锚点齐全；承诺跨 DSH 小版本不降级。
+- **扩展布局区域（`tier: "extension"`）**：通过适配器接入，管理能力与基础布局区域同级，但宿主升级时允许先降级为只读或整区显隐；满足 50.12 准入条件并连续两个 DSH 版本（桌面端 + Web）通过回归、至少两个真实第三方插件共存后，可晋升为基础布局区域。
 
-扩展区不是「次要功能」，而是**兼容等级较低的核心管理内容**。晋升细则见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)。
+扩展布局区域不是「次要功能」，而是**兼容等级较低的同一管理内容**。晋升细则见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-基础布局区域与扩展布局区域不是永久等级)。
