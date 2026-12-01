@@ -1,5 +1,13 @@
 # 变更记录
 
+## v1.2.1 — 2026-12-01
+
+**§90 / §20.4 / §25.6 正文补全（#130 维护者反馈）**
+- §90 新增卡片型参考实现 `dsh-ui-usage-billing` 1.8.11：登记入口 `sidebar.footer.action` + `id: usage-billing` + `order: 25`、共享态类名 `triggerWrapShared` / `triggerShared`、测量模块 `src/client/footer-lane.ts` 与观察器实现要点，和 §25 抬头的交叉引用对齐。
+- §20.4 伪码删除「多子项非 flex 包裹层当行」分支，正文明确**只认 flex 容器当「行」**；非 flex 包裹层继续向上找 flex 祖先，`body` / `documentElement` 不算行。
+- §25.6 补充 `align-items: normal` / 空值按 `stretch` 处理（flex 容器的 `normal` 行为即拉伸）。
+- 触发来源：`kenz1117/dsh-ui-usage-billing#130#issuecomment-7301565595`（1.8.12 发布后的正文细节反馈）。
+
 ## v1.2.0 — 2026-11-30
 
 **§25 按形态 A 转正为正式规范**
