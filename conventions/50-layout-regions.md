@@ -383,13 +383,13 @@ dsh-better-sidebar/dsh-better-sidebar#files
 
 ## 50.12 扩展管理区域（v0.2 范围）
 
-以下区域适合纳入管理，但不在 v1 的五个核心区域内；实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。区域清单与设计细节见 [`dsh-omni-layout` 设计稿 §5A](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a-设计渲染与-v02-管理范围)。
+以下七个区域与 v1 的五个核心区同属**管理范围**：使用同一套编辑器、布局文档、撤销与导入导出；但兼容等级为 **Tier B（适配器区）**，不默认获得 Tier A 的跨版本稳定承诺。晋升为 Tier A 的条件见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)。实现前必须重新核对宿主槽位和「同一父节点内可逆重排」条件。
 
 | 管理区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
 | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | P1 | 输入工具行控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制/重试等宿主基础动作 |
-| `conversation.session-panel`（「环境」卡片） | 无公开 slot；`conversation.session.header.utilities` 的 `session-panel` occupant 内部的「环境」分栏 | P1/P2 | 整卡显隐与在 utilities 内的相对位置；卡内事实行只读 | 当前分支、本地变更、连接状态等事实行；卡内字段不拆开 |
+| `conversation.session-panel`（「环境」卡片） | 无公开 slot；`conversation.session.header.utilities` 的 `session-panel` occupant 内部的「环境」分栏 | P1/P2 | 整卡显隐与在 utilities 内的相对位置；隐藏需二次确认并保留恢复入口；卡内事实行只读 | 项目行、检出行、本地变更行、连接行；卡内字段不拆开、不改名、不重排 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮/行尾图标的排序/显隐；工作区列表本身固定在 `sidebar.top` | 会话标题、当前会话、工作区列表 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏显示/隐藏 | 只有一个占位，多个插件需先有聚合者 |
@@ -398,3 +398,22 @@ dsh-better-sidebar/dsh-better-sidebar#files
 **不建议纳入**：`shell.leading`（窗口 chrome 控件）、`shell.overlay`（帧级浮层）、`root` / `main`（宿主框架）、`contextMenu` 等瞬态浮层。
 
 扩展的准入条件仍是三条：**有稳定键、能在同一父节点内可逆重排、有固定锚点兜底**。缺少任何一条，只能做只读展示或整条显隐，不做条目级布局管理。
+
+### 50.12.1 环境卡片的受保护字段
+
+`conversation.session-panel` 是宿主 `session-panel` 的「环境」分栏，不是独立插件。整卡可以显隐和调整在 `utilities` 中的相对位置，但卡内以下字段是**受保护字段**：
+
+- **项目行**：当前会话所属项目/工作区（项目名，必要时带项目图标或路径）。P0 事实行，始终显示，不隐藏、不改名、不搬家。
+- **检出行**：当前检出分支；分离 HEAD 时为「不在分支上」+ 缩写提交；检出类型按宿主枚举。P0 事实行，始终显示。
+- **本地变更行**：仅在 `branch` 范围有文件变更时出现，显示变更文件数、新增/删除行数；点击打开右侧栏「本地变更」。P0 事实行，出现时始终显示，点击行为不变。
+- **连接行**：面板流断开时在末尾出现，显示连接状态与重连入口（具体文案由宿主决定）。P0 事实行，出现时始终显示。
+- **「环境」标题与折叠箭头**：卡片外壳，P1；允许整卡折叠/展开，不允许改名。
+
+卡内顺序固定为 **项目 → 检出 → 本地变更 → 连接**；不得重排、改名、起别名、拆分、跨区搬运，也不得对单个字段使用 `display:none` / `inert`。受保护字段不是插件条目：不生成 stable key、不参与 order 档、不计入可编排条目数。整卡隐藏是唯一允许的批量操作，必须二次确认，并在 `session-panel` 恢复气泡或布局面板保留「恢复环境卡片」入口；重新显示时按固定顺序恢复。
+
+### 50.12.2 核心区与扩展区的分级
+
+- **Tier A 核心区**：有公开 list/keyed 槽位或稳定注册 API、同父可逆重排、稳定键、固定锚点齐全；承诺跨 DSH 小版本不降级。
+- **Tier B 扩展区**：通过适配器接入，管理能力与 Tier A 同级，但宿主升级时允许先降级为只读或整区显隐；满足 50.12 准入条件并连续两个 DSH 版本（桌面端 + Web）通过回归、至少两个真实第三方插件共存后，可晋升 Tier A。
+
+扩展区不是「次要功能」，而是**兼容等级较低的核心管理内容**。晋升细则见 [`dsh-omni-layout` 设计稿 §5A.6](https://github.com/abworks-dev/dsh-omni-layout/blob/main/docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)。
