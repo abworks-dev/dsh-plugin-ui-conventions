@@ -388,12 +388,12 @@ dsh-better-sidebar/dsh-better-sidebar#files
 | 扩展布局区域 | 宿主槽位 | 优先级 | 可管理 | 固定/不纳入 |
 | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | P1 | 输入工具行控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan |
-| `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制/重试等宿主基础动作 |
+| `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | P1 | 单条消息动作、Turn 尾部动作的排序/显隐 | 复制、分支等宿主基础动作；赞/踩由 `message-feedback` 提供 |
 | `conversation.session-panel`（「环境」卡片） | 无公开 slot；`conversation.session.header.utilities` 的 `session-panel` occupant 内部的「环境」分栏 | P1/P2 | 整卡显隐与在 utilities 内的相对位置；隐藏需二次确认并保留恢复入口；卡内事实行只读 | 项目行、检出行、本地变更行、连接行；卡内字段不拆开、不改名、不重排 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮/行尾图标的排序/显隐；工作区列表本身固定在 `sidebar.top` | 会话标题、当前会话、工作区列表 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏显示/隐藏 | 只有一个占位，多个插件需先有聚合者 |
-| `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 宿主主选项 |
+| `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 新建工作树（当前宿主唯一项） |
 
 **不建议纳入**：`shell.leading`（窗口 chrome 控件）、`shell.overlay`（帧级浮层）、`root` / `main`（宿主框架）、`contextMenu` 等瞬态浮层。
 
