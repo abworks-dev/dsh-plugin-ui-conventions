@@ -123,22 +123,26 @@ showLabel =
 ## 20.4 怎么测（`count` 与 `rowWidth`）
 
 ```js
-// 1) 向上找到「真正的行」：跳过 display:contents 的外壳，也跳过单子元素的普通包裹层
+// 1) 向上找到「真正的行」：跳过 display:contents 的槽位外壳；
+//    只认 flex / inline-flex 容器当「行」，普通包裹层一律继续向上找
 let row = button;
 while (row && row.parentElement) {
-  const style = getComputedStyle(row.parentElement);
-  if (style.display !== 'contents') {
-    if (style.display.includes('flex')) break;
-    if (row.parentElement.children.length > 1) break;
-  }
-  row = row.parentElement;
+  const parent = row.parentElement;
+  if (parent === document.body || parent === document.documentElement) { row = null; break; }
+  const style = getComputedStyle(parent);
+  if (style.display === 'contents') { row = parent; continue; }
+  if (style.display.includes('flex')) { row = parent; break; }
+  row = parent;
 }
+// row === null：测不到行，按「独占一行」处理（宽卡 / 文字态），不要凭空判定有邻居
 
 // 2) 数同排有几个占位：展开 display:contents 的子项，排除自己、排除不可见元素
 //    （position 为 fixed/absolute，或 rect 宽高为 0 的一律不算）
 
 // 3) 读宽度：row.clientWidth
 ```
+
+> **只认 flex 容器当「行」**：多子项的普通包裹层（例如插件自己渲染的「卡片 + 装饰孔位」）不是 footer 行。把它当行会把自家元素数成「邻居」，宽卡会无缘无故收成图标钮。非 flex 包裹层一律跳过、继续向上找 flex 祖先；`body` / `documentElement` 不能当行，否则页面上的任意元素都可能被数成邻居。
 
 > **顺序：先展开 `display: contents`，再按 `contains(self)` 剪枝**（不可反过来）。宿主把每个槽位渲染成**一个** `display: contents` 锚点，锚点里装着该槽的**所有**占用者（`scoped-slots.tsx` 的 `ANCHOR_STYLE` + `SlotOutlet`）。计数时必须先把 `display: contents` 展开成它的子项，再排除「包含自己」的那个子项；反过来先剪枝的话，命中的是锚点本身，整棵子树（含同槽邻居）会被一起剪掉，`neighbors` 恒为 0——横向行即使有邻居也会被判成「独占一行」。§90 参考实现 `measureFooterSeat` 就是「先展开后剪枝」。
 

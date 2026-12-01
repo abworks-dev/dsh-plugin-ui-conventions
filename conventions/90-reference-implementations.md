@@ -1,6 +1,6 @@
 # 90 · 参考实现
 
-已采纳的插件各自独立实现过同一套规则，代码可以直接抄 —— 它们是本章的实证来源。按钮型（§20）有三个，卡片型（§25 方案 A）有一个。
+已采纳的插件各自独立实现过同一套规则，代码可以直接抄 —— 它们是本章的实证来源。按钮型（§20）有三个，卡片型（§25 方案 A）有两个。
 
 ## `dsh-chat-import` 0.26.8（`Nwflower/dsh-chat-import`）
 
@@ -32,6 +32,17 @@
 - 关键点：**条目本身不再修改宿主行的 `flex-wrap` / `flex-direction`** —— 换行与方向交回宿主。这是 §25 方案 A 与「自己 `:has()` 注入 wrap」的本质差别。
 - 验证：Chrome 覆盖侧栏展开/收起 × 两种插槽结构 × 邻居动态挂载/移除，共 48 种布局、20 次切换；含首次布局时邻居被挤到零宽的情况。
 - 对照图：[`docs/images/06-cost-meter-form-a.png`](../docs/images/06-cost-meter-form-a.png)（独占 / 有邻居 / 点击后 三态）
+
+---
+
+## 卡片型（§25 方案 A）：`dsh-ui-usage-billing` 1.8.11（`kenz1117/dsh-ui-usage-billing`）
+
+- 发布：v1.8.11（形态 A 首见于 1.8.10；1.8.11 修复 [#140](https://github.com/kenz1117/dsh-ui-usage-billing/issues/140) 的两处真机失效），issue [#130](https://github.com/kenz1117/dsh-ui-usage-billing/issues/130)
+- 注册：`sidebar.footer.action` + `id: usage-billing` + `order: 25`（§20.5 的「会话 / 数据 / 内容」档）
+- 文件：[`src/client/footer-lane.ts`](https://github.com/kenz1117/dsh-ui-usage-billing/blob/main/src/client/footer-lane.ts)
+- 行为：独占横向行、纵向整行宽座时保留宽卡（`width: 100%`）；横向行有邻居、纵向窄竖条时收成 `36 × 36` 图标钮（`12px` 圆角，共享态类名 `triggerWrapShared` / `triggerShared`）；卡片信息由 hover 速览与点击后的仪表盘承载，邻居卸载后自动还原宽卡
+- 测量要点：**只认 flex 容器当「行」**（多子项非 flex 包裹层继续向上找 flex 祖先）；**先展开 `display: contents` 再按 `contains(self)` 剪枝**；纵向按「窄竖条 / 整行宽座」分判，`align-items: normal` / 空值按 `stretch` 处理
+- 观察器：触发卡异步渲染，使用「回调 ref + state 驱动」的观察器（`ResizeObserver` + `MutationObserver` + `window resize`），邻居变化后能自动还原
 
 ---
 

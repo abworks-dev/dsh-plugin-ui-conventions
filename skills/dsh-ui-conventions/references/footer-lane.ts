@@ -1,5 +1,6 @@
 /**
- * Reference implementation copied from ds-harness-remote 0.6.7 (MIT).
+ * Reference implementation adapted from ds-harness-remote 0.6.7 (MIT);
+ * the §20.4 "only a flex container is a row" fix is applied here.
  * Source: https://github.com/liguobao/ds-harness-remote/blob/main/packages/plugin/src/client/footer-lane.ts
  * Part of the DSH plugin UI conventions (unofficial community conventions).
  * Keep the exported names: consumers copy this file verbatim.
@@ -97,8 +98,8 @@ export function occupiesFooterSeat(entry: { position?: string; width?: number; h
  *
  * The entry is the anchor: the slot outlet is a `display: contents` shell with
  * no box of its own, so the walk climbs until it finds a laid-out box, and lane
- * entries are collected through the same expansion. A single-child plain wrapper
- * is not the row either. This function reads layout only; it never mutates the
+ * entries are collected through the same expansion. A plain wrapper is never the
+ * row (even when it has more than one child); only a flex container is. This function reads layout only; it never mutates the
  * host DOM (injecting `flex-wrap` here would push the settings row down).
  */
 export function measureFooterSeat(entry: Element | null | undefined, view: FooterSeatView | undefined = globalThis as unknown as FooterSeatView): FooterSeatFacts {
@@ -110,8 +111,12 @@ export function measureFooterSeat(entry: Element | null | undefined, view: Foote
     const style = styleOf(row)
     if (style.display === 'contents') { node = row; continue }
     if (style.display !== 'flex' && style.display !== 'inline-flex') {
-      if (row.children.length === 1) { node = row; continue }
-      return { ...NO_FACTS }
+      // Only a flex container is a footer row. A plain wrapper (even with more
+      // than one child, such as a card plus decoration) is not a row; keep
+      // climbing instead of counting its children as neighbours.
+      if (row === row.ownerDocument.body || row === row.ownerDocument.documentElement) return { ...NO_FACTS }
+      node = row
+      continue
     }
     const facts: FooterSeatFacts = {
       row,
